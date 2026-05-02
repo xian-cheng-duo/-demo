@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>先别发 · 老师心理预演器 | 阿里云百炼DeepSeek</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #f9f6ef 0%, #f0ebe0 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", system-ui, sans-serif;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .pcg-badge {
+            background: white;
+            border-radius: 80px;
+            padding: 10px 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .pcg-icon {
+            background: #eef2ff;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .main-card {
+            background: rgba(255, 252, 240, 0.98);
+            backdrop-filter: blur(2px);
+            border-radius: 56px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            padding: 2rem 2rem 2.2rem;
+            border: 1px solid rgba(255,210,128,0.6);
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.2rem;
+            background: linear-gradient(135deg, #c74b0f, #f9b42c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+        .subhead {
+            font-size: 1rem;
+            color: #b45f2b;
+            border-left: 4px solid #ffb347;
+            padding-left: 1rem;
+            margin: 0.5rem 0 1.5rem;
+        }
+        textarea {
+            width: 100%;
+            border: 2px solid #ffdaa0;
+            border-radius: 38px;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-family: inherit;
+            background: #fffef5;
+            resize: vertical;
+        }
+        textarea:focus {
+            border-color: #ff9f3d;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255,159,61,0.2);
+        }
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 1rem 0 1.5rem;
+        }
+        .example-chip {
+            background: #fff0da;
+            border-radius: 40px;
+            padding: 0.3rem 1rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: 1px solid #ffe1b3;
+        }
+        .example-chip:hover {
+            background: #ffe1b3;
+            transform: scale(0.97);
+        }
+        button {
+            background: #ff9f3d;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 0.8rem 1.8rem;
+            border-radius: 60px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 4px 0 #bd6b1e;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #bd6b1e;
+        }
+        .result-section { margin-top: 2rem; }
+        .result-card {
+            background: white;
+            border-radius: 32px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 8px solid;
+        }
+        .risk-card { border-left-color: #e76d4a; background: #fff7f2; }
+        .feeling-card { border-left-color: #f4b942; background: #fffcf0; }
+        .reply-card { border-left-color: #6c9ebf; background: #f2f7fc; }
+        .advice-card { border-left-color: #5fad56; background: #f2f9e8; }
+        .after-card { border-left-color: #b17e5c; background: #fef5ea; }
+        .card-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-content { font-size: 0.95rem; line-height: 1.45; }
+        .prob-item {
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .prob-text { min-width: 160px; font-weight: 500; }
+        .prob-bar-bg {
+            flex: 1;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            min-width: 120px;
+        }
+        .prob-bar-fill {
+            height: 100%;
+            background: #ff9f3d;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.2s;
+        }
+        .advice-text {
+            background: #eaffe5;
+            border-radius: 20px;
+            padding: 0.6rem 1rem;
+            font-weight: 500;
+            margin-top: 6px;
+        }
+        .copy-btn {
+            background: #d9b48b;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            border: none;
+            color: #2c1a0c;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+        .copy-btn:hover {
+            background: #c59a6b;
+            color: white;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-top-color: #ff9f3d;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-text {
+            text-align: center;
+            margin: 1.5rem;
+            color: #b45f2b;
+        }
+        .error-box {
+            background: #ffe8e8;
+            border-radius: 28px;
+            padding: 1.2rem;
+            color: #c00;
+            border-left: 6px solid #c00;
+            margin-top: 1rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #c28a53;
+            border-top: 1px solid #ffdcac;
+            padding-top: 1.5rem;
+        }
+        .footer-note {
+            background: #f2e8d5;
+            border-radius: 28px;
+            padding: 8px 18px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="pcg-badge">
+        <div class="pcg-icon">💬 腾讯QQ · 发送前弹窗预演</div>
+        <div class="pcg-icon">📄 腾讯文档 · AI批注助手</div>
+        <div class="pcg-icon">⚡ 深度融合PCG生态</div>
+    </div>
+    <div class="main-card">
+        <h1>🚫 先别发！</h1>
+        <div class="subhead">把你想对老师说的话丢进来，AI帮你预演：<br>老师是“好的收到”还是“你什么意思？”</div>
+        <textarea id="userInput" rows="2" placeholder="比如：老师您好，请问这道题怎么做？"></textarea>
+        <div class="examples">
+            <span class="example-chip" data-text="你这道题讲错了">📚 讲错了</span>
+            <span class="example-chip" data-text="你凭什么给我扣分">😤 扣分质问</span>
+            <span class="example-chip" data-text="我迟到了，闹钟没响">⏰ 迟到解释</span>
+            <span class="example-chip" data-text="作业布置太多了，做不完">📖 抱怨作业</span>
+            <span class="example-chip" data-text="老师好，请问论文格式有要求吗？">✅ 礼貌提问</span>
+        </div>
+        <button id="predictBtn">🔮 用AI预演老师的反应</button>
+        <div id="resultArea" class="result-section" style="display: none;"></div>
+        <div id="loadingArea" class="loading-text" style="display: none;">
+            <div class="loading"></div> 🤖 正在调用阿里云百炼 deepseek-v3.2 模型...
+        </div>
+    </div>
+    <footer>
+        <div class="footer-note">
+            ✨ 发送前用「先别发」预演 → 一键替换 → 无缝粘贴到QQ / 腾讯文档<br>
+            🤖 本产品核心 AI 由 <strong>阿里云百炼 deepseek-v3.2</strong> 大模型提供支持（真实调用）
+        </div>
+    </footer>
+</div>
+
+<script>
+    // ============================================================
+    // ⭐⭐⭐ 请修改下面两个值（必填）⭐⭐⭐
+    const API_KEY = "sk-aa3ae990be654c96a88e93936944b428";   // 替换成你的 sk-xxxx
+    const MODEL_NAME = "deepseek-v3.2";            // 使用 deepseek-v3.2 模型
+    // ============================================================
+    
+    const API_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
+    const TIMEOUT = 15000;
+    
+    // 辅助：从文本中提取带概率的行并生成可视化HTML（进度条）
+    function formatWithProbability(text) {
+        if (!text) return '';
+        const lines = text.split(/\r?\n/);
+        const result = [];
+        for (let line of lines) {
+            line = line.trim();
+            if (!line) continue;
+            // 匹配任意位置出现的数字+百分号（例如 "75%"）
+            const percentMatch = line.match(/(\d{1,3})%/);
+            if (percentMatch) {
+                const prob = parseInt(percentMatch[1], 10);
+                // 提取描述：去掉前面的项目符号（•、-、*）和末尾的百分比部分
+                let desc = line.replace(/^[•·\-*\s]+/, '').replace(/\s*\d{1,3}%/, '').trim();
+                if (!desc) desc = "预测概率";
+                const barWidth = Math.min(100, Math.max(0, prob));
+                result.push(`
+                    <div class="prob-item">
+                        <span class="prob-text">${escapeHtml(desc)} ${prob}%</span>
+                        <div class="prob-bar-bg">
+                            <div class="prob-bar-fill" style="width: ${barWidth}%;"></div>
+                        </div>
+                    </div>
+                `);
+            } else {
+                result.push(`<div>${escapeHtml(line)}</div>`);
+            }
+        }
+        return result.join('');
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/\n/g, '<br>');
+    }
+    
+    // 智能解析AI返回的文本，按照【标题】提取五个部分（完全去除标题行）
+    function parseAIResponse(aiText) {
+        // 五个标准标题（带【】）
+        const titles = [
+            "【风险扫描】",
+            "【老师内心感受及概率】",
+            "【老师最可能的回答及概率】",
+            "【改写建议】",
+            "【改写后老师可能回答及概率】"
+        ];
+        
+        const sections = {
+            risk: "",
+            feeling: "",
+            reply: "",
+            advice: "",
+            afterReply: ""
+        };
+        
+        // 将文本按行分割
+        const lines = aiText.split(/\r?\n/);
+        let currentSection = null;
+        let currentContent = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            let line = lines[i].trim();
+            if (line === "") continue;
+            
+            // 检查是否匹配某个标题
+            let matchedTitle = null;
+            for (let title of titles) {
+                if (line.startsWith(title) || line.includes(title)) {
+                    matchedTitle = title;
+                    break;
+                }
+            }
+            
+            if (matchedTitle) {
+                // 遇到新标题：保存上一部分内容
+                if (currentSection !== null && currentContent.length > 0) {
+                    sections[currentSection] = currentContent.join('\n').trim();
+                }
+                // 开始新部分
+                switch (matchedTitle) {
+                    case "【风险扫描】": currentSection = "risk"; break;
+                    case "【老师内心感受及概率】": currentSection = "feeling"; break;
+                    case "【老师最可能的回答及概率】": currentSection = "reply"; break;
+                    case "【改写建议】": currentSection = "advice"; break;
+                    case "【改写后老师可能回答及概率】": currentSection = "afterReply"; break;
+                    default: currentSection = null;
+                }
+                currentContent = [];
+                // 如果标题行后面还有内容（例如 "【风险扫描】- 风险点"），则提取标题后的部分
+                let remaining = line.replace(matchedTitle, '').trim();
+                if (remaining) {
+                    currentContent.push(remaining);
+                }
+            } else if (currentSection !== null) {
+                // 非标题行，添加到当前内容
+                currentContent.push(line);
+            }
+        }
+        // 保存最后一部分
+        if (currentSection !== null && currentContent.length > 0) {
+            sections[currentSection] = currentContent.join('\n').trim();
+        }
+        
+        // 清理：如果某个部分为空，设为空字符串
+        for (let k in sections) {
+            if (sections[k] === undefined) sections[k] = "";
+        }
+        
+        // 如果完全没有解析出任何内容，把所有内容放进 advice（兜底）
+        if (!sections.risk && !sections.feeling && !sections.reply && !sections.advice && !sections.afterReply) {
+            sections.advice = aiText.trim();
+        }
+        
+        return sections;
+    }
+    
+    // 调用阿里云百炼 DeepSeek 模型（真实API）
+    async function callDeepSeekAPI(userMessage) {
+        // system prompt 要求AI返回时必须使用规定的【标题】格式
+        const systemPrompt = `你是校园沟通预演AI，风格幽默。用户会对老师说一句话。请务必按以下格式输出，每个标题单独一行，标题必须使用【】包裹，标题后面换行写内容。格式如下：
+
+【风险扫描】
+- 风险点1
+- 风险点2
+- 风险点3
+
+【老师内心感受及概率】
+- 感受描述 概率%
+- 感受描述 概率%
+
+【老师最可能的回答及概率】
+- 回答内容 概率%
+
+【改写建议】
+一句得体的话
+
+【改写后老师可能回答及概率】
+- 回答内容 概率%
+- 回答内容 概率%
+
+注意：概率必须带百分号（例如 75%）。如果用户消息礼貌得体，风险扫描中先表扬。总字数350以内。不要输出任何额外解释。`;
+        
+        const userPrompt = `学生要说的话：${userMessage}`;
+        
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), TIMEOUT);
+        
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${API_KEY}`
+            },
+            body: JSON.stringify({
+                model: MODEL_NAME,
+                messages: [
+                    { role: "system", content: systemPrompt },
+                    { role: "user", content: userPrompt }
+                ],
+                temperature: 0.8,
+                max_tokens: 800
+            }),
+            signal: controller.signal
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API调用失败 (${response.status}): ${errText.substring(0, 200)}`);
+        }
+        
+        const data = await response.json();
+        if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+            throw new Error("API返回数据格式异常");
+        }
+        const aiText = data.choices[0].message.content;
+        console.log("AI原始返回:", aiText);  // 可在控制台查看，便于调试
+        return parseAIResponse(aiText);
+    }
+    
+    // 渲染结果到卡片
+    function renderResult(sections) {
+        const feelingHtml = sections.feeling ? formatWithProbability(sections.feeling) : '（暂无）';
+        const replyHtml = sections.reply ? formatWithProbability(sections.reply) : '（暂无）';
+        const afterReplyHtml = sections.afterReply ? formatWithProbability(sections.afterReply) : '（暂无）';
+        
+        return `
+            <div class="result-card risk-card">
+                <div class="card-title">⚠️ 风险扫描</div>
+                <div class="card-content">${escapeHtml(sections.risk) || '（无风险信息）'}</div>
+            </div>
+            <div class="result-card feeling-card">
+                <div class="card-title">😰 老师内心感受（概率）</div>
+                <div class="card-content">${feelingHtml}</div>
+            </div>
+            <div class="result-card reply-card">
+                <div class="card-title">💬 老师最可能的回答（概率）</div>
+                <div class="card-content">${replyHtml}</div>
+            </div>
+            <div class="result-card advice-card">
+                <div class="card-title">✨ 改写建议（点下方按钮一键复制）</div>
+                <div class="advice-text" id="adviceText">${escapeHtml(sections.advice) || '（无建议）'}</div>
+                <button class="copy-btn" id="copyAdviceOnlyBtn">📋 一键复制改写建议</button>
+            </div>
+            <div class="result-card after-card">
+                <div class="card-title">💬 改写后老师可能回答（概率）</div>
+                <div class="card-content">${afterReplyHtml}</div>
+            </div>
+        `;
+    }
+    
+    // 页面交互
+    document.addEventListener('DOMContentLoaded', () => {
+        const textarea = document.getElementById('userInput');
+        const predictBtn = document.getElementById('predictBtn');
+        const resultArea = document.getElementById('resultArea');
+        const loadingArea = document.getElementById('loadingArea');
+        
+        document.querySelectorAll('.example-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                textarea.value = chip.getAttribute('data-text');
+            });
+        });
+        
+        predictBtn.addEventListener('click', async () => {
+            const rawMsg = textarea.value.trim();
+            if (!rawMsg) {
+                alert("🤣 说句话再赌呀！试试上面的示例～");
+                return;
+            }
+            
+            resultArea.style.display = 'none';
+            loadingArea.style.display = 'block';
+            resultArea.innerHTML = '';
+            
+            try {
+                const sections = await callDeepSeekAPI(rawMsg);
+                const html = renderResult(sections);
+                resultArea.innerHTML = html;
+                resultArea.style.display = 'block';
+                
+                const copyBtn = document.getElementById('copyAdviceOnlyBtn');
+                if (copyBtn) {
+                    copyBtn.addEventListener('click', () => {
+                        const adviceDiv = document.getElementById('adviceText');
+                        const adviceText = adviceDiv ? adviceDiv.innerText.trim() : '';
+                        if (adviceText && adviceText !== '（无建议）') {
+                            navigator.clipboard.writeText(adviceText).then(() => {
+                                alert("✨ 已复制「改写建议」！可以直接粘贴发给老师啦～");
+                            }).catch(() => {
+                                alert("手动复制吧：" + adviceText);
+                            });
+                        } else {
+                            alert("暂无有效改写建议");
+                        }
+                    });
+                }
+            } catch (err) {
+                console.error("API调用错误:", err);
+                resultArea.innerHTML = `
+                    <div class="error-box">
+                        <strong>❌ 调用真实AI失败</strong><br>
+                        错误信息：${escapeHtml(err.message)}<br><br>
+                        请检查：<br>
+                        1. 阿里云百炼 API Key 是否正确（已填：${API_KEY ? API_KEY.substring(0,10)+'...' : '未填'}）<br>
+                        2. 模型名称 ${MODEL_NAME} 是否在百炼控制台已开通且名称完全一致<br>
+                        3. 账户免费额度是否充足（控制台可查看）<br>
+                        4. 网络是否正常（需能访问阿里云API）<br><br>
+                        ⭐ 本产品必须调用真实AI模型，无降级方案。
+                    </div>
+                `;
+                resultArea.style.display = 'block';
+            } finally {
+                loadingArea.style.display = 'none';
+            }
+        });
+    });
+</script>
+</body>
+</html>
